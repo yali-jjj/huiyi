@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们的回忆珍藏馆</title>
+    <style>
+        :root {
+            --primary-color: #fce4ec; /* 浅粉色 */
+            --secondary-color: #e3f2fd; /* 浅蓝色 */
+            --accent-color: #ff80ab; /* 亮粉色 */
+            --text-color: #5d4037; /* 暖棕色 */
+            --bg-color: #fafafa;
+            --card-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--primary-color) 1px, transparent 1px),
+                              radial-gradient(var(--secondary-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 顶部横幅 */
+        header {
+            height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 20px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to top, var(--bg-color), transparent);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: fadeInDown 1.5s ease;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            animation: fadeInUp 1.5s ease;
+        }
+
+        /* 语录展示 */
+        .quotes-container {
+            max-width: 800px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .quote-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .quote-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .quote-text {
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .quote-author {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        /* 分类导航 */
+        .category-nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            padding: 10px 25px;
+            border: none;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* 瀑布流布局 */
+        .gallery {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+            columns: 3 300px;
+            column-gap: 20px;
+        }
+
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .gallery-item img, .gallery-item video {
+            width: 100%;
+            display: block;
+            border-radius: 15px;
+        }
+
+        /* 视频专用样式 */
+        .gallery-item video {
+            max-height: 500px;
+            object-fit: cover;
+        }
+
+        /* 动画 */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 模态框 (预览) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .gallery { columns: 2 200px; }
+            .nav-btn { padding: 8px 15px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>回忆珍藏馆</h1>
+        <p class="subtitle">记录我们在一起的每一个瞬间 ✨</p>
+    </header>
+
+    <div class="quotes-container">
+        <div class="quote-card">
+            <p class="quote-text">“ 所有的幸运，都是在最好的年纪遇见你。 ”</p>
+            <p class="quote-author">— 我们的心声</p>
+        </div>
+        <div class="quote-card">
+            <p class="quote-text">“ 每一个平凡的日子，因为有你而闪光。 ”</p>
+            <p class="quote-author">— 记录当下</p>
+        </div>
+    </div>
+
+    <nav class="category-nav">
+        <button class="nav-btn active" onclick="filterGallery('all')">全部</button>
+        <button class="nav-btn" onclick="filterGallery('meeting')">我们的见面</button>
+        <button class="nav-btn" onclick="filterGallery('game')">洛克王国</button>
+        <button class="nav-btn" onclick="filterGallery('video')">视频瞬间</button>
+    </nav>
+
+    <main class="gallery" id="gallery">
+        <!-- 见面照片 -->
+        <div class="gallery-item meeting">
+            <img src="见面/见面1.jpg" alt="见面1">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/见面2.jpg" alt="见面2">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/见面3.jpg" alt="见面3">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/见面5.jpg" alt="见面5">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/见面6.jpg" alt="见面6">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/见面7.jpg" alt="见面7">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/见面8.jpg" alt="见面8">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/哈哈哈.jpg" alt="哈哈哈">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/嘿嘿嘿.jpg" alt="嘿嘿嘿">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/海王1.jpg" alt="海王1">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/海王2.jpg" alt="海王2">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/礼物.jpg" alt="礼物">
+        </div>
+        <div class="gallery-item meeting">
+            <img src="见面/风景、.jpg" alt="风景">
+        </div>
+
+        <!-- 洛克王国截图 -->
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国1.png" alt="游戏1">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国2.png" alt="游戏2">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国3.png" alt="游戏3">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国4.png" alt="游戏4">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国5.png" alt="游戏5">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国6.png" alt="游戏6">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国7.png" alt="游戏7">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国8.png" alt="游戏8">
+        </div>
+        <div class="gallery-item game">
+            <img src="洛克王国/洛克王国9.png" alt="游戏9">
+        </div>
+
+        <!-- 视频 -->
+        <div class="gallery-item video">
+            <video controls>
+                <source src="视频/剪辑.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+        </div>
+        <div class="gallery-item video">
+            <video controls>
+                <source src="视频/抽象.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+        </div>
+    </main>
+
+    <div class="modal" id="modal">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modal-img">
+    </div>
+
+    <footer style="text-align: center; padding: 40px; color: #999; font-size: 0.8rem;">
+        &copy; 2026 我们的回忆 | 永远在一起 ❤️
+    </footer>
+
+    <script>
+        // 分类过滤功能
+        function filterGallery(category) {
+            const items = document.querySelectorAll('.gallery-item');
+            const buttons = document.querySelectorAll('.nav-btn');
+
+            // 更新按钮状态
+            buttons.forEach(btn => {
+                if (btn.innerText.toLowerCase().includes(category === 'meeting' ? '见面' : category === 'game' ? '洛克' : category === 'video' ? '视频' : '全部')) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // 如果是全部，特殊处理
+            if (category === 'all') {
+                buttons[0].classList.add('active');
+            }
+
+            // 过滤内容
+            items.forEach(item => {
+                if (category === 'all' || item.classList.contains(category)) {
+                    item.style.display = 'block';
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'scale(1)';
+                    }, 10);
+                } else {
+                    item.style.opacity = '0';
+                    item.style.transform = 'scale(0.8)';
+                    setTimeout(() => {
+                        item.style.display = 'none';
+                    }, 300);
+                }
+            });
+        }
+
+        // 图片点击预览 (针对非视频)
+        const galleryItems = document.querySelectorAll('.gallery-item img');
+        const modal = document.getElementById('modal');
+        const modalImg = document.getElementById('modal-img');
+
+        galleryItems.forEach(img => {
+            img.addEventListener('click', () => {
+                modal.style.display = 'flex';
+                modalImg.src = img.src;
+            });
+        });
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // 点击背景关闭模态框
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+    </script>
+</body>
+</html>
